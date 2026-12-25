@@ -5,11 +5,18 @@ assets/external/
 *.db
 # Python-generated files
 __pycache__/
-*.py[oc]
 build/
 dist/
 wheels/
 *.egg-info
 
+.env
+.env.*
+!.env.example
 # Virtual environments
 .venv
+
+# Editors / IDEs
+.idea/
+.vscode/
+!.vscode/settings.json
