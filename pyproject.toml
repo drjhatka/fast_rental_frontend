@@ -1,0 +1,19 @@
+[project]
+name = "frontend"
+version = "0.1.0"
+description = "Shakila DB Scout"
+readme = "README.md"
+authors = [
+    { name = "drjhatka", email = "bishawjit12@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "reflex>=0.11.0",
+]
+
+[project.scripts]
+frontend = "frontend:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
