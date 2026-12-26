@@ -3,7 +3,7 @@ import reflex as rx
 from frontend.components.kpi_card import kpi_card
 from frontend.states.customer import CustomerState, CountryRow
 from frontend.components.kpi_header import kpi_header
-
+from frontend.styles.style_dictionary import global_style
 
 
 def _country_row(country:rx.Var[CountryRow]):
@@ -66,18 +66,9 @@ def customer_summary():
                             padding_top="1em",
                             padding_bottom="1em",
                             style={
-                                "@keyframes emergeSlow": {
-                                    "0%": {
-                                        "opacity": "0",
-                                        "transform": "translateY(14px) scale(0.985)",
-                                        },
-                                    "100%": {
-                                        "opacity": "1",
-                                        "transform": "translateY(0) scale(1)",
-                                        },
-                                },
-                            "animation": "emergeSlow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both",
-                            "will_change": "transform, opacity",
+                                **global_style["@keyframes emergeSlow"],
+                                "animation": global_style["animation_emerge_slow"],
+                                "will_change": global_style["will_change_emerge_slow"],
                             },                            
                         ),      
                         kpi_card(

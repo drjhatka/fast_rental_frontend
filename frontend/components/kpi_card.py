@@ -1,5 +1,5 @@
 import reflex as rx
-
+from frontend.styles.style_dictionary import global_style
 
 # ----------------------------------------------------------------------------
 # Sparkline (optional)
@@ -63,7 +63,7 @@ def kpi_card(
                     label,
                     size="4",
                     weight="medium",
-                    color=rx.color("gray", 11),
+                    color=rx.color("teal", 11),
                     style={"letter_spacing": "0.01em"},
                 ),
                 spacing="2",
@@ -114,14 +114,18 @@ def kpi_card(
         ),
 
         # ---- card shell ----------------------------------------------------        
-        width="100%",
+        width=rx.breakpoints(
+            initial= "100%",
+            sm="80%"
+            ),
         padding="20px",
-        bg=rx.color_mode_cond(light="#FFFFFF", dark="#101216"),
-        border_width="1px",
-        border_style="solid",
-        border_color=rx.color_mode_cond(light="#EAECF0", dark="#1F2430"),
-        #border_radius="16px",
-        box_shadow="0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06)",
+        bg=rx.color_mode_cond(light="#FFF3F3", dark="#101216"),
+        style={
+                **global_style["@keyframes emergeSlow"],
+                "animation": global_style["animation_emerge_slow"],
+                "will_change": global_style["will_change_emerge_slow"],
+            },
+        box_shadow="0 1px 2px 4px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06)",
         transition="transform .18s ease, box-shadow .18s ease, border-color .18s ease",
         _hover={
             "transform": "translateY(-2px)",

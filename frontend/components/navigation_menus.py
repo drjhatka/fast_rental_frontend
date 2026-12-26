@@ -33,7 +33,7 @@ def sidenav_link(label: str, href: str, icon: str):
     return rx.link(
         rx.hstack(
             rx.icon(icon, size=18),
-            rx.text(label, size="1", font_weight="600" ),
+            rx.text(label, size="1", weight="bold" ),
             align="center",
             width="100%",
         ),
