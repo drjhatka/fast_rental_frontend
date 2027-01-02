@@ -1,11 +1,34 @@
 import httpx
 import reflex as rx
+from enum import StrEnum
 from typing import TypedDict
 import pycountry
 from frontend.states.async_client_singleton import get_client
 
 API_BASE = "http://127.0.0.1:8000"
 
+async def create_customer(self, customer_data: dict)->tuple[RegisterResult, dict | None]:
+        """Create a new customer."""
+        try:
+            client = await get_client()
+            response = await client.post(
+                f"{API_BASE}/users/register",
+                json=customer_data
+            )
+            response.raise_for_status()
+            print(f"Customer created successfully: {response.json()}")
+            # Reload customers after creation
+            return (RegisterResult.OK, response.json())
+        except httpx.HTTPStatusError as exc:
+            self.error = f"API error {exc.response.status_code}: {exc.response.text}"
+        except httpx.RequestError as exc:
+            self.error = f"Could not reach API: {exc}"
+
+class RegisterResult(StrEnum):
+    OK = "OK"
+    EMAIL_ALREADY_EXISTS = "EMAIL_ALREADY_EXISTS"
+    INVALID_DATA = "INVALID_DATA"
+    UNKNOWN_ERROR = "UNKNOWN_ERROR"
 
 def get_flag_url(country_name: str, width: int = 20) -> str:
     cleaned = country_name.strip()
@@ -64,6 +87,8 @@ class CustomerState(rx.State):
     page_size: int = 20  # number of rows per page
     total_pages: int = 0
     total_rows: int = 0
+
+    
 
     @rx.event
     def set_page(self, new_page: int):

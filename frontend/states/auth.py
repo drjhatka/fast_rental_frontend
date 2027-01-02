@@ -2,10 +2,10 @@ import httpx
 import reflex as rx
 import os
 from pydantic import BaseModel
-from frontend.states.async_client_singleton import _client
+
+
 
 api_url = os.getenv("BACKEND_API_BASE_URL") or "http://localhost:8080"
-
 
 class UserProfile(BaseModel):
     id: int | None = None
@@ -13,9 +13,9 @@ class UserProfile(BaseModel):
     email: str = ""
     role: str = "USER"
 
+_client = httpx.AsyncClient(base_url="http://127.0.0.1:8000", timeout=10.0)
 
 class AuthState(rx.State):
-    default_current_user : dict|None = None
 
     access_token: str = rx.LocalStorage("", name="access_token")
 
@@ -24,12 +24,11 @@ class AuthState(rx.State):
     # feedback state for login/signup
     is_loading: bool = False
     error_message: str = ""
-
+    
 
     @rx.var
     def user_initial(self) -> str:
-        user = self.default_current_user or {}
-        name = (user.get("username") or "").strip()
+        name = (self.current_user.username if self.current_user else "").strip()
         return name[:1].upper() or "?"
 
     @rx.var
@@ -43,42 +42,74 @@ class AuthState(rx.State):
         return {"Authorization": f"Bearer {self.access_token}"}
 
         # --- Event handlers ---
-    async def login(self, form_data: dict):
-            self.is_loading = True
-            self.error_message = ""
 
-
+    @rx.event
+    async def login(self, form_data: dict):  
             try:
-                async with _client:
-
+                
                     response = await _client.post("/auth/token", data=form_data)
-
                     if response.status_code != 200:
                         try:
                             detail = response.json().get("detail", "Invalid credentials.")
                         except ValueError:
                             detail = "Invalid credentials."
                         self.error_message = detail
-                        return "Invalid credentials."
+                        return 
 
-                    data = response.json()
-                    print(data["access_token"])
+                    data = response.json()                    
+                    
+                    #store access token in local storage
+                    
                     self.access_token = data["access_token"]
-
+                    print(f"Access token stored: {self.access_token}")
                     # # Fetch profile immediately if login doesn't return user info
-                    # if "user" in data:
-                    #     self.current_user = UserProfile(**data["user"])
-                    # else:
-                    #     await self.fetch_current_user()
-                    #
+                    
+                    await self.fetch_current_user()
+                    print(f"Current user after login: {self.current_user}")
                     return rx.redirect("/")
             except httpx.RequestError:
-                self.error_message = "Could not reach backend server."
+                self.error_message = "Network error. Please try again."
             finally:
                 self.is_loading = False
 
+    
     async def fetch_current_user(self):
         """Call on app/page load to hydrate current_user from a saved token."""
+        if not self.access_token:
+            self.current_user = None
+            return
+
+        try:
+                resp = await _client.get("/auth/me", headers=self.auth_headers)
+                #resp = await _client.get("/auth/me")
+                #print(f"Fetch current user response: {resp.status_code}, {resp.text}")
+                if resp.status_code == 200:
+                    self.current_user = UserProfile(**resp.json())
+                    
+                    print(f"Fetched current user: {self.current_user}")
+                else:
+                    # Token expired or invalid -> clear session
+                    self.logout()
+        except httpx.RequestError:
+            pass
+
+    @rx.event
+    def logout(self):
+        self.access_token = ""
+        self.current_user = None
+        self.error_message = ""
+        yield rx.redirect("/login")
+
+
+def require_auth(self) -> rx.event.EventSpec | None:
+        """Attach to protected pages' on_load to redirect unauthenticated users."""
+        if not self.is_authenticated:
+            return rx.redirect("/login")
+        return None
+    
+    
+async def profile(self):
+        """Fetch the current user's profile from the backend."""
         if not self.access_token:
             self.current_user = None
             return
@@ -93,16 +124,3 @@ class AuthState(rx.State):
                     await self.logout()
         except httpx.RequestError:
             pass
-
-    def logout(self):
-        self.access_token = ""
-        self.current_user = None
-        self.error_message = ""
-        return rx.redirect("/login")
-
-
-    def require_auth(self) -> rx.event.EventSpec | None:
-        """Attach to protected pages' on_load to redirect unauthenticated users."""
-        if not self.is_authenticated:
-            return rx.redirect("/login")
-        return None

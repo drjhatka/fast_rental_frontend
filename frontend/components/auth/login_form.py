@@ -1,6 +1,7 @@
 import reflex as rx
 from frontend.states.auth import AuthState
 
+
 class PasswordVisibleState(rx.State):
     password_visible :bool = False
 
@@ -12,6 +13,15 @@ class PasswordVisibleState(rx.State):
     def toggle_password_visible(self):
         self.password_visible = not self.password_visible
 
+class LoginFormState(rx.State):
+    username: str = ""
+    password: str = ""
+        
+    @rx.event
+    async def handle_login(form_data: dict):
+        await AuthState.login(form_data)
+
+        
 def login_form() -> rx.Component:
     return rx.container(        
         rx.vstack(
@@ -30,14 +40,7 @@ def login_form() -> rx.Component:
                 ),
                 
                 rx.separator(),
-                rx.hstack(
-                    rx.text("New Sakila User?", color=rx.color("teal",12), size="3", weight="bold", text_align="left"),
-                    rx.link("Sign up",color=rx.color("indigo",10), href="/signup", size="3", weight="medium"),
-                    spacing="2",
-                    opacity="0.8",
-                    width="100%",
-                    justify="center"
-                ),
+               
                 direction="column",
                 justify="center",
                 spacing="4",
@@ -83,11 +86,20 @@ def login_form() -> rx.Component:
                     spacing="5"
                 ),
             rx.button("Sign in", type="submit", cursor="pointer", color_scheme="teal", size="3", width="100%"),
-            on_submit=AuthState.login,
+            on_submit= AuthState.login,
             #reset_on_submit=True,
             width=rx.breakpoints(initial="100%",sm="50%"),                                          
             ), # end form          
             justify ="center",
             align="center"
-        ),                 
+        ),  
+        rx.hstack(
+                rx.text("New Sakila User?", color=rx.color("teal",12), size="3", weight="bold", text_align="left"),
+                rx.link("Sign up",color=rx.color("indigo",10), href="/signup", size="3", weight="medium"),
+                spacing="2",
+                opacity="0.8",
+                margin_top="2em",
+                width="100%",
+                justify="center"
+            ),               
     )
